@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>創朝咖啡廳 — 中壢巷弄裡的復古時光</title>
+  <meta name="description" content="藏身中壢巷弄的復古咖啡廳，手沖咖啡、精緻簡餐與下午茶，讓時光緩緩流逝。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=Noto+Serif+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── VARIABLES ── */
+    :root {
+      --cream:        #FAF3E0;
+      --cream-dark:   #EFE4C7;
+      --cream-darker: #E0D0A8;
+      --white:        #FFFDF7;
+      --brown-deep:   #2C1810;
+      --brown-main:   #6B3320;
+      --brown-mid:    #9B5E3C;
+      --amber:        #C49A3C;
+      --amber-light:  #E8C97D;
+      --shadow:       rgba(44,24,16,0.12);
+    }
+
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--cream);
+      color: var(--brown-deep);
+      font-family: 'Lora', 'Noto Serif TC', Georgia, serif;
+      font-size: 16px;
+      line-height: 1.85;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; height: auto; }
+    a   { color: inherit; text-decoration: none; }
+
+    /* ── UTILITY ── */
+    .container   { max-width: 1100px; margin: 0 auto; }
+    .section     { padding: 6rem 2rem; }
+    .section-label {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--amber);
+      font-style: italic;
+      font-family: 'Lora', serif;
+    }
+    .ornament {
+      display: block;
+      color: var(--amber);
+      font-size: 1.1rem;
+      letter-spacing: 0.6rem;
+      margin: 0.6rem 0;
+      user-select: none;
+    }
+    .section-header        { text-align: center; margin-bottom: 4rem; }
+    .section-header h2     { font-family: 'Playfair Display', serif; font-size: clamp(2rem,4vw,3rem); font-weight: 700; margin-top: 0.5rem; }
+    .section-header p      { color: var(--brown-mid); font-style: italic; max-width: 520px; margin: 0.75rem auto 0; font-size: 0.92rem; }
+
+    /* ── FADE-UP ── */
+    .fade-up { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      padding: 1.25rem 2.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: background .4s, box-shadow .4s;
+    }
+    nav.scrolled { background: var(--white); box-shadow: 0 2px 24px var(--shadow); }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.08em;
+      transition: color .4s;
+    }
+    nav.scrolled .nav-logo { color: var(--brown-main); }
+
+    .nav-links { display: flex; gap: 2.25rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(255,255,255,.8);
+      font-family: 'Lora', serif;
+      transition: color .3s;
+    }
+    nav.scrolled .nav-links a { color: var(--brown-mid); }
+    .nav-links a:hover { color: var(--amber); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative; height: 100vh; min-height: 620px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      filter: sepia(25%) brightness(.58);
+      transform: scale(1.06);
+      transition: transform 1.2s cubic-bezier(.25,.46,.45,.94);
+    }
+    .hero-bg.loaded { transform: scale(1); }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(28,10,4,.25) 0%, rgba(28,10,4,.55) 55%, rgba(28,10,4,.8) 100%);
+    }
+    /* grain texture */
+    .hero-grain {
+      position: absolute; inset: 0; pointer-events: none; opacity: .28;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center; color: #fff;
+      padding: 2rem; max-width: 820px;
+    }
+    .hero-eyebrow {
+      font-size: .72rem; letter-spacing: .4em; text-transform: uppercase;
+      color: var(--amber-light); font-style: italic;
+      font-family: 'Lora', serif; margin-bottom: 1.5rem;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 9vw, 7rem);
+      font-weight: 900; line-height: 1.05;
+      color: #fff; margin-bottom: 1.5rem;
+      text-shadow: 0 4px 32px rgba(0,0,0,.25);
+    }
+    .hero-subtitle {
+      font-size: clamp(.95rem, 2vw, 1.15rem);
+      color: rgba(255,253,247,.75);
+      font-style: italic; margin-bottom: 3rem; line-height: 1.9;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: .75rem;
+      padding: .9rem 2.75rem;
+      border: 1.5px solid var(--amber-light); color: var(--amber-light);
+      font-size: .72rem; letter-spacing: .22em; text-transform: uppercase;
+      font-family: 'Lora', serif;
+      backdrop-filter: blur(4px);
+      transition: background .3s, color .3s, border-color .3s;
+    }
+    .hero-cta:hover { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+    .hero-scroll {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      color: rgba(255,253,247,.45); font-size: .6rem; letter-spacing: .3em;
+      text-transform: uppercase; font-family: 'Lora', serif;
+    }
+    .scroll-line {
+      width: 1px; height: 44px;
+      background: linear-gradient(to bottom, transparent, rgba(255,253,247,.4));
+      animation: scrollAnim 2.2s ease infinite;
+    }
+    @keyframes scrollAnim {
+      0%   { transform: scaleY(0); transform-origin: top; opacity: 0; }
+      50%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+      100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+    }
+
+    /* ── STRIP ── */
+    .strip { background: var(--brown-main); padding: 3rem 2rem; }
+    .strip-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 2rem;
+    }
+    .strip-item { text-align: center; color: var(--cream); }
+    .strip-icon { font-size: 1.9rem; margin-bottom: .65rem; color: var(--amber-light); }
+    .strip-item h4 {
+      font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--cream); margin-bottom: .25rem; font-family: 'Lora', serif;
+    }
+    .strip-item p { font-size: .75rem; color: rgba(250,243,224,.55); font-style: italic; }
+
+    /* ── ABOUT ── */
+    .about { background: var(--white); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5.5rem; align-items: center; }
+
+    .about-photo { position: relative; }
+    .about-img {
+      width: 100%; aspect-ratio: 4/5; object-fit: cover;
+      filter: sepia(12%) brightness(.95);
+    }
+    .about-frame {
+      position: absolute; inset: -14px;
+      border: 1.5px solid var(--amber); opacity: .3; pointer-events: none;
+    }
+    .about-badge {
+      position: absolute; bottom: -1.75rem; right: -1.75rem;
+      width: 6.5rem; height: 6.5rem;
+      background: var(--brown-main);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--cream);
+    }
+    .about-badge small { font-size: .5rem; letter-spacing: .2em; text-transform: uppercase; font-family: 'Lora', serif; opacity: .65; }
+    .about-badge span  { font-family: 'Playfair Display', serif; font-size: 1.75rem; font-weight: 700; line-height: 1; }
+
+    .about-text h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem,3vw,2.6rem); margin: .75rem 0 1.5rem; line-height: 1.3; }
+    .about-text p  { color: var(--brown-mid); margin-bottom: 1.2rem; font-size: .93rem; }
+    .about-quote {
+      font-style: italic; font-size: 1.02rem; color: var(--brown-main);
+      border-left: 3px solid var(--amber); padding-left: 1.4rem;
+      margin: 1.75rem 0; line-height: 2;
+    }
+    .btn-vintage {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .8rem 2.2rem;
+      background: var(--brown-main); color: var(--cream);
+      font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+      font-family: 'Lora', serif; margin-top: 1rem;
+      transition: background .3s;
+    }
+    .btn-vintage:hover { background: var(--amber); }
+
+    /* ── MENU ── */
+    .menu { background: var(--cream); }
+    .menu-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 3.5rem; }
+
+    .menu-cat-head {
+      display: flex; align-items: center; gap: 1rem;
+      padding-bottom: 1rem; margin-bottom: 1.75rem;
+      border-bottom: 1.5px solid var(--cream-darker);
+    }
+    .menu-cat-icon {
+      width: 2.5rem; height: 2.5rem;
+      background: var(--brown-main); color: var(--cream);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0;
+    }
+    .menu-cat-head h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; }
+
+    .menu-item {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: .6rem 0; border-bottom: 1px dotted var(--cream-darker);
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item-name { font-size: .9rem; }
+    .menu-item-sub  { display: block; font-size: .73rem; color: var(--brown-mid); font-style: italic; }
+    .menu-item-price {
+      font-family: 'Playfair Display', serif; font-size: .9rem;
+      color: var(--brown-main); font-weight: 600; white-space: nowrap; margin-left: 1rem;
+    }
+    .menu-note {
+      text-align: center; margin-top: 3rem;
+      font-size: .78rem; color: var(--brown-mid); font-style: italic;
+    }
+
+    /* ── GALLERY ── */
+    .gallery { background: var(--brown-deep); padding: 6rem 2rem; }
+    .gallery .section-header h2  { color: var(--cream); }
+    .gallery .section-header p   { color: rgba(250,243,224,.5); }
+    .gallery .section-label      { color: var(--amber-light); }
+    .gallery .ornament           { color: var(--amber-light); }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      grid-template-rows: auto auto;
+      gap: 6px;
+    }
+    .gallery-item { overflow: hidden; position: relative; }
+    .gallery-item:first-child { grid-column: span 2; grid-row: span 2; }
+    .gallery-item img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: sepia(8%) brightness(.88);
+      transition: transform .65s ease, filter .65s ease;
+    }
+    .gallery-item:first-child img { min-height: 420px; }
+    .gallery-item:not(:first-child) img { min-height: 207px; }
+    .gallery-item:hover img { transform: scale(1.07); filter: sepia(0%) brightness(1.02); }
+    .gallery-overlay {
+      position: absolute; inset: 0;
+      background: rgba(44,24,16,.35);
+      opacity: 0; transition: opacity .4s;
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+    /* ── CONTACT ── */
+    .contact { background: var(--cream-dark); }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 4.5rem; align-items: start; }
+
+    .contact-info h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem,3vw,2.5rem); margin: .75rem 0 1rem; }
+    .contact-info > p { color: var(--brown-mid); font-style: italic; margin-bottom: 2.5rem; font-size: .92rem; }
+
+    .cinfo-item { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
+    .cinfo-icon {
+      width: 2.25rem; height: 2.25rem;
+      background: var(--brown-main); color: var(--amber-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; flex-shrink: 0; margin-top: .1rem;
+    }
+    .cinfo-text strong {
+      display: block; font-size: .65rem; letter-spacing: .22em;
+      text-transform: uppercase; color: var(--amber);
+      font-family: 'Lora', serif; margin-bottom: .2rem;
+    }
+    .cinfo-text span { font-size: .88rem; }
+
+    .hours-box {
+      background: var(--white); padding: 1.75rem;
+      margin-top: 2rem; border-left: 3px solid var(--amber);
+    }
+    .hours-box h4 {
+      font-size: .68rem; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--amber); font-family: 'Lora', serif; font-style: italic; margin-bottom: 1rem;
+    }
+    .hours-row {
+      display: flex; justify-content: space-between;
+      padding: .42rem 0; border-bottom: 1px solid var(--cream-darker);
+      font-size: .85rem;
+    }
+    .hours-row:last-child { border-bottom: none; }
+    .hours-row span:first-child { color: var(--brown-mid); }
+    .hours-row span:last-child  { color: var(--brown-main); font-weight: 500; }
+
+    .map-card { border: 1.5px solid var(--amber); overflow: hidden; }
+    .map-visual {
+      background: var(--cream-darker); height: 320px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+      color: var(--brown-mid);
+    }
+    .map-visual svg { width: 52px; height: 52px; fill: none; stroke: var(--amber); stroke-width: 1.5; }
+    .map-visual p   { font-size: .85rem; font-style: italic; text-align: center; line-height: 1.7; }
+    .map-footer {
+      background: var(--brown-main); color: var(--cream);
+      padding: 1rem 1.5rem; font-size: .78rem; font-style: italic; text-align: center;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--brown-deep); color: var(--cream);
+      padding: 5rem 2rem 2.5rem; text-align: center;
+    }
+    .footer-logo     { font-family: 'Playfair Display', serif; font-size: 2.25rem; font-weight: 700; margin-bottom: .4rem; }
+    .footer-tagline  { font-size: .78rem; color: rgba(250,243,224,.45); font-style: italic; margin-bottom: 2.25rem; }
+    .footer-links    { display: flex; justify-content: center; gap: 2.75rem; list-style: none; margin-bottom: 2.5rem; }
+    .footer-links a  { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: rgba(250,243,224,.45); font-family: 'Lora', serif; transition: color .3s; }
+    .footer-links a:hover { color: var(--amber); }
+    .footer-rule     { width: 60px; height: 1px; background: var(--amber); opacity: .3; margin: 0 auto 2rem; }
+    .footer-copy     { font-size: .68rem; color: rgba(250,243,224,.28); letter-spacing: .1em; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .strip-inner     { grid-template-columns: repeat(2,1fr); }
+      .about-grid      { grid-template-columns: 1fr; gap: 3rem; }
+      .menu-grid       { grid-template-columns: 1fr; }
+      .contact-grid    { grid-template-columns: 1fr; }
+      .gallery-grid    { grid-template-columns: repeat(2,1fr); }
+      .gallery-item:first-child { grid-column: span 2; grid-row: span 1; }
+      .nav-links       { display: none; }
+    }
+    @media (max-width: 520px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-item:first-child { grid-column: span 1; }
+      .strip-inner  { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ── -->
+  <nav id="nav">
+    <div class="nav-logo">創朝</div>
+    <ul class="nav-links">
+      <li><a href="#about">我們的故事</a></li>
+      <li><a href="#menu">菜單</a></li>
+      <li><a href="#gallery">空間</a></li>
+      <li><a href="#contact">來訪</a></li>
+    </ul>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-grain"></div>
+    <div class="hero-content fade-up visible">
+      <p class="hero-eyebrow">Since 2018 &nbsp;·&nbsp; 中壢巷弄</p>
+      <h1 class="hero-title">創朝<br>咖啡廳</h1>
+      <p class="hero-subtitle">
+        藏身中壢老巷弄的一隅時光<br>
+        一杯手沖，讓城市的喧囂暫時遠離
+      </p>
+      <a href="#about" class="hero-cta">探索我們的故事 &darr;</a>
+    </div>
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ── STRIP ── -->
+  <div class="strip">
+    <div class="strip-inner">
+      <div class="strip-item">
+        <div class="strip-icon">☕</div>
+        <h4>精品手沖</h4>
+        <p>嚴選單品豆，現點現磨</p>
+      </div>
+      <div class="strip-item">
+        <div class="strip-icon">🍽</div>
+        <h4>精緻簡餐</h4>
+        <p>食材每日新鮮採購</p>
+      </div>
+      <div class="strip-item">
+        <div class="strip-icon">🎞</div>
+        <h4>復古氛圍</h4>
+        <p>老件家具、底片美學</p>
+      </div>
+      <div class="strip-item">
+        <div class="strip-icon">🏘</div>
+        <h4>巷弄秘境</h4>
+        <p>遠離鬧市，靜謐放鬆</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ABOUT ── -->
+  <section class="section about" id="about">
+    <div class="container">
+      <div class="about-grid">
+
+        <div class="about-photo fade-up">
+          <img src="https://picsum.photos/seed/vintagecafe88/600/750" alt="創朝咖啡廳空間" class="about-img">
+          <div class="about-frame"></div>
+          <div class="about-badge">
+            <small>Est.</small>
+            <span>2018</span>
+          </div>
+        </div>
+
+        <div class="fade-up">
+          <span class="section-label">Our Story</span>
+          <h2>一個關於<br>慢下來的故事</h2>
+          <blockquote class="about-quote">
+            「我們相信，一杯好咖啡不只是飲料，<br>
+            而是一段值得留存的時光。」
+          </blockquote>
+          <p>2018 年，創朝咖啡廳悄悄開在中壢中央西路的老巷弄裡。在這裡，你會看到來自日本昭和時期的木製家具、泛黃的底片照片，以及一台曾陪伴無數歲月的老留聲機。</p>
+          <p>我們不趕流行，只專注在每一杯咖啡的細節。從豆子的產地、烘焙的曲線，到手沖的水溫與節奏，都是對時光的一種尊重。</p>
+          <a href="#contact" class="btn-vintage">預約造訪 →</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MENU ── -->
+  <section class="section menu" id="menu">
+    <div class="container">
+      <div class="section-header fade-up">
+        <span class="section-label">Menu</span>
+        <span class="ornament">— ✦ —</span>
+        <h2>菜單精選</h2>
+        <p>以季節食材為靈感，每一道都是對當下的詮釋</p>
+      </div>
+
+      <div class="menu-grid">
+
+        <!-- 咖啡 -->
+        <div class="fade-up">
+          <div class="menu-cat-head">
+            <div class="menu-cat-icon">☕</div>
+            <h3>精品咖啡</h3>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">手沖單品</span><span class="menu-item-sub">每日精選產區</span></div>
+            <span class="menu-item-price">160</span>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">創朝特調拿鐵</span><span class="menu-item-sub">肉桂 · 焦糖風味</span></div>
+            <span class="menu-item-price">150</span>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">冷萃咖啡</span><span class="menu-item-sub">12 小時低溫萃取</span></div>
+            <span class="menu-item-price">170</span>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">復古維也納咖啡</span><span class="menu-item-sub">濃縮 + 手打鮮奶油</span></div>
+            <span class="menu-item-price">145</span>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">美式咖啡</span><span class="menu-item-sub">冷 / 熱</span></div>
+            <span class="menu-item-price">110</span>
+          </div>
+        </div>
+
+        <!-- 簡餐 -->
+        <div class="fade-up">
+          <div class="menu-cat-head">
+            <div class="menu-cat-icon">🍽</div>
+            <h3>精緻簡餐</h3>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">法式鹹派</span><span class="menu-item-sub">附沙拉與例湯</span></div>
+            <span class="menu-item-price">280</span>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">帕尼尼三明治</span><span class="menu-item-sub">當日野菜 + 起司</span></div>
+            <span class="menu-item-price">230</span>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">焗烤燉飯</span><span class="menu-item-sub">隨季節更換</span></div>
+            <span class="menu-item-price">260</span>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">季節沙拉盤</span><span class="menu-item-sub">在地蔬菜佐油醋汁</span></div>
+            <span class="menu-item-price">200</span>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">早午餐套餐</span><span class="menu-item-sub">供應至下午兩點</span></div>
+            <span class="menu-item-price">320</span>
+          </div>
+        </div>
+
+        <!-- 下午茶 -->
+        <div class="fade-up">
+          <div class="menu-cat-head">
+            <div class="menu-cat-icon">🍰</div>
+            <h3>下午茶時光</h3>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">創朝巴斯克蛋糕</span><span class="menu-item-sub">每日限量，焦香奶油</span></div>
+            <span class="menu-item-price">140</span>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">厚鬆餅疊疊樂</span><span class="menu-item-sub">附手工果醬與鮮奶油</span></div>
+            <span class="menu-item-price">180</span>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">提拉米蘇</span><span class="menu-item-sub">老奶奶秘方，隔夜熟成</span></div>
+            <span class="menu-item-price">150</span>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">雙人下午茶套組</span><span class="menu-item-sub">甜點 ×2 + 飲品 ×2</span></div>
+            <span class="menu-item-price">520</span>
+          </div>
+          <div class="menu-item">
+            <div><span class="menu-item-name">台灣茶品</span><span class="menu-item-sub">大吉嶺 / 烏龍 / 玫瑰</span></div>
+            <span class="menu-item-price">100</span>
+          </div>
+        </div>
+
+      </div>
+      <p class="menu-note">※ 菜單每季調整，以當日供應為準。歡迎洽詢特殊飲食需求。</p>
+    </div>
+  </section>
+
+  <!-- ── GALLERY ── -->
+  <section class="gallery" id="gallery">
+    <div class="container">
+      <div class="section-header fade-up">
+        <span class="section-label">Ambiance</span>
+        <span class="ornament">— ✦ —</span>
+        <h2>空間記憶</h2>
+        <p>每個角落都是一張等待被拍下的底片</p>
+      </div>
+      <div class="gallery-grid">
+        <div class="gallery-item">
+          <img src="https://picsum.photos/seed/cafeintA/800/840" alt="咖啡廳空間">
+          <div class="gallery-overlay"></div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://picsum.photos/seed/coffeeB/600/420" alt="手沖咖啡">
+          <div class="gallery-overlay"></div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://picsum.photos/seed/dessertC/600/420" alt="精緻甜點">
+          <div class="gallery-overlay"></div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://picsum.photos/seed/vintageD/600/420" alt="老件收藏">
+          <div class="gallery-overlay"></div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://picsum.photos/seed/latteE/600/420" alt="拿鐵拉花">
+          <div class="gallery-overlay"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONTACT ── -->
+  <section class="section contact" id="contact">
+    <div class="container">
+      <div class="contact-grid">
+
+        <div class="fade-up">
+          <span class="section-label">Find Us</span>
+          <span class="ornament" style="text-align:left">— ✦</span>
+          <h2>來訪<br>創朝</h2>
+          <p>我們藏在中壢的老巷弄裡，<br>找到我們的過程，本身也是一種享受。</p>
+
+          <div class="cinfo-item">
+            <div class="cinfo-icon">📍</div>
+            <div class="cinfo-text">
+              <strong>地址</strong>
+              <span>桃園市中壢區中央西路二段 100 號 5 樓</span>
+            </div>
+          </div>
+          <div class="cinfo-item">
+            <div class="cinfo-icon">📞</div>
+            <div class="cinfo-text">
+              <strong>電話</strong>
+              <span>0912-345-678</span>
+            </div>
+          </div>
+          <div class="cinfo-item">
+            <div class="cinfo-icon">✉</div>
+            <div class="cinfo-text">
+              <strong>Email</strong>
+              <span>coffee@gmail.com</span>
+            </div>
+          </div>
+
+          <div class="hours-box">
+            <h4>營業時間</h4>
+            <div class="hours-row"><span>週一 ～ 週五</span><span>11:00 – 21:00</span></div>
+            <div class="hours-row"><span>週六 ～ 週日</span><span>10:00 – 22:00</span></div>
+            <div class="hours-row"><span>國定假日</span><span>依公告調整</span></div>
+          </div>
+        </div>
+
+        <div class="fade-up">
+          <div class="map-card">
+            <div class="map-visual">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                <circle cx="12" cy="9" r="2.5" stroke="var(--cream)" stroke-width="1.5" fill="none"/>
+              </svg>
+              <p>桃園市中壢區<br>中央西路二段 100 號 5 樓</p>
+            </div>
+            <div class="map-footer">近中壢車站，步行約 8 分鐘 &nbsp;·&nbsp; 附近有停車場</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-logo">創朝咖啡廳</div>
+    <p class="footer-tagline">中壢巷弄裡的復古時光 &nbsp;·&nbsp; Since 2018</p>
+    <ul class="footer-links">
+      <li><a href="#about">我們的故事</a></li>
+      <li><a href="#menu">菜單</a></li>
+      <li><a href="#gallery">空間</a></li>
+      <li><a href="#contact">來訪</a></li>
+    </ul>
+    <div class="footer-rule"></div>
+    <p class="footer-copy">© 2025 創朝咖啡廳. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Nav scroll effect
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    // Hero background with scale-in effect
+    const heroBg = document.getElementById('heroBg');
+    const heroSrc = 'https://picsum.photos/seed/cafehero2018/1920/1080';
+    const img = new Image();
+    img.onload = () => {
+      heroBg.style.backgroundImage = `url('${heroSrc}')`;
+      heroBg.classList.add('loaded');
+    };
+    img.src = heroSrc;
+
+    // Fade-up on scroll
+    const fadeEls = document.querySelectorAll('.fade-up:not(.visible)');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    fadeEls.forEach(el => io.observe(el));
+  </script>
+
+</body>
+</html>
